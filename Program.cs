@@ -18,13 +18,12 @@ internal static class Program
     private const string LocalObjectPrefix = @"Local\";
 
     private const int StopPollMilliseconds = 100;
-    private const int IdleWaitMilliseconds = 60_000;
     private const int RetryWaitMilliseconds = 3_000;
     private const int ResumeGraceMilliseconds = 15_000;
     private const int ClockChangeThresholdSeconds = 5;
     private const int DeviceCapacity = 10;
     private static readonly TimeSpan StopTimeout = TimeSpan.FromSeconds(15);
-    private static readonly TimeSpan SyncInterval = TimeSpan.FromMinutes(30);
+    private static readonly TimeSpan SyncInterval = TimeSpan.FromSeconds(60);
 
     private static string ObjectName(string kind)
     {
@@ -120,7 +119,7 @@ internal static class Program
             TimeSpan nextSync = TimeSpan.Zero;
 
             bool rescan = true;
-            int waitMilliseconds = IdleWaitMilliseconds;
+            int waitMilliseconds = 0;
             while (!stop.WaitOne(0))
             {
                 TimeSpan now = timer.Elapsed;
@@ -167,7 +166,7 @@ internal static class Program
                         nextSync = timer.Elapsed + SyncInterval;
                     }
 
-                    waitMilliseconds = IdleWaitMilliseconds;
+                    waitMilliseconds = Math.Max(0, (int)Math.Ceiling((nextSync - timer.Elapsed).TotalMilliseconds));
                 }
                 catch
                 {
